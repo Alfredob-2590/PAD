@@ -1,0 +1,187 @@
+import os
+import uuid
+import base64
+from datetime import datetime
+from io import BytesIO
+
+from flask import (
+    Blueprint, render_template, request, flash, redirect,
+    url_for, current_app, send_file, abort
+)
+from flask_login import login_required, current_user
+from werkzeug.utils import secure_filename
+
+from app.extensions import db
+from app.models import Employee
+from app.utils.qr import generate_qr_payload, create_qr_image
+from app.utils.pdf_badge import generate_badge_pdf
+
+bp = Blueprint("badges", __name__, url_prefix="/badges")
+
+def allowed_file(filename):
+    return "." in filename and \
+           filename.rsplit(".", 1)[1].lower() in current_app.config["ALLOWED_EXTENSIONS"]
+
+def save_photo(file_storage=None, base64_data=None, unique_id=None):
+    """Sauvegarde une photo (fichier ou base64) et retourne le chemin relatif"""
+    upload_folder = current_app.config["UPLOAD_FOLDER"]
+    filename = f"{unique_id}.jpg"
+    full_path = os.path.join(upload_folder, filename)
+
+    if base64_data and base64_data.startswith("data:image"):
+        # Photo prise par la caméra
+        header, encoded = base64_data.split(",", 1)
+        data = base64.b64decode(encoded)
+        with open(full_path, "wb") as f:
+            f.write(data)
+        return f"uploads/{filename}"
+
+    if file_storage and file_storage.filename and allowed_file(file_storage.filename):
+        file_storage.save(full_path)
+        return f"uploads/{filename}"
+
+    return None
+
+@bp.route("/")
+@login_required
+def library():
+    employees = Employee.query.filter_by(is_active=True).order_by(Employee.nom, Employee.prenom).all()
+    return render_template("badges/library.html", employees=employees)
+
+@bp.route("/create", methods=["GET", "POST"])
+@login_required
+def create():
+    if request.method == "POST":
+        nom = request.form.get("nom", "").strip().upper()
+        prenom = request.form.get("prenom", "").strip().title()
+        fonction = request.form.get("fonction", "").strip()
+        service = request.form.get("service", "").strip()
+        matricule = request.form.get("matricule", "").strip()
+        telephone = request.form.get("telephone", "").strip()
+
+        # Validation basique
+        if not all([nom, prenom, service, matricule]):
+            flash("Les champs Nom, Prénom, Service et Matricule sont obligatoires.", "danger")
+            return redirect(url_for("badges.create"))
+
+        # Anti-doublon Nom + Prénom
+        existing = Employee.query.filter_by(nom=nom, prenom=prenom).first()
+        if existing:
+            flash(
+                f"Un agent avec le nom « {prenom} {nom} » existe déjà "
+                f"(Matricule : {existing.matricule}, ID : {existing.unique_id}).",
+                "danger"
+            )
+            return redirect(url_for("badges.create"))
+
+        # Vérification matricule unique
+        if Employee.query.filter_by(matricule=matricule).first():
+            flash("Ce matricule est déjà utilisé.", "danger")
+            return redirect(url_for("badges.create"))
+
+        # Génération ID unique
+        year = datetime.now().year
+        unique_id = f"{year}-{str(uuid.uuid4().int)[:5].zfill(5)}"
+        qr_payload = generate_qr_payload(unique_id, service)
+
+        # Photo
+        photo_file = request.files.get("photo")
+        photo_base64 = request.form.get("photo_base64")
+        photo_rel_path = save_photo(photo_file, photo_base64, unique_id)
+
+        emp = Employee(
+            unique_id=unique_id,
+            nom=nom,
+            prenom=prenom,
+            fonction=fonction or None,
+            service=service,
+            matricule=matricule,
+            telephone=telephone or None,
+            photo_path=photo_rel_path,
+            qr_payload=qr_payload
+        )
+
+        db.session.add(emp)
+        db.session.commit()
+
+        flash(f"Badge de {prenom} {nom} créé avec succès (ID : {unique_id}).", "success")
+        return redirect(url_for("badges.library"))
+
+    return render_template("badges/create.html")
+
+@bp.route("/edit/<int:id>", methods=["GET", "POST"])
+@login_required
+def edit(id):
+    emp = Employee.query.get_or_404(id)
+
+    if request.method == "POST":
+        nom = request.form.get("nom", "").strip().upper()
+        prenom = request.form.get("prenom", "").strip().title()
+        service = request.form.get("service", "").strip()
+        matricule = request.form.get("matricule", "").strip()
+
+        # Anti-doublon (sauf soi-même)
+        existing = Employee.query.filter(
+            Employee.nom == nom,
+            Employee.prenom == prenom,
+            Employee.id != emp.id
+        ).first()
+        if existing:
+            flash("Ce Nom + Prénom est déjà utilisé par un autre agent.", "danger")
+            return redirect(url_for("badges.edit", id=id))
+
+        emp.nom = nom
+        emp.prenom = prenom
+        emp.fonction = request.form.get("fonction", "").strip() or None
+        emp.service = service
+        emp.matricule = matricule
+        emp.telephone = request.form.get("telephone", "").strip() or None
+
+        # Mise à jour photo si fournie
+        photo_file = request.files.get("photo")
+        photo_base64 = request.form.get("photo_base64")
+        if photo_file or photo_base64:
+            new_path = save_photo(photo_file, photo_base64, emp.unique_id)
+            if new_path:
+                emp.photo_path = new_path
+
+        # Recalcul QR si service change
+        emp.qr_payload = generate_qr_payload(emp.unique_id, service)
+
+        db.session.commit()
+        flash("Badge mis à jour avec succès.", "success")
+        return redirect(url_for("badges.library"))
+
+    return render_template("badges/edit.html", employee=emp)
+
+@bp.route("/delete/<int:id>", methods=["POST"])
+@login_required
+def delete(id):
+    emp = Employee.query.get_or_404(id)
+    emp.is_active = False  # Soft delete
+    db.session.commit()
+    flash(f"Badge de {emp.prenom} {emp.nom} supprimé.", "info")
+    return redirect(url_for("badges.library"))
+
+@bp.route("/download/<int:id>")
+@login_required
+def download_pdf(id):
+    emp = Employee.query.get_or_404(id)
+
+    # QR
+    qr_buffer = create_qr_image(emp.qr_payload)
+
+    # Chemin photo absolu
+    photo_full = None
+    if emp.photo_path:
+        photo_full = os.path.join(current_app.root_path, "static", emp.photo_path)
+
+    pdf_buffer = generate_badge_pdf(emp, photo_full, qr_buffer)
+
+    filename = f"Badge_{emp.unique_id}_{emp.nom}_{emp.prenom}.pdf"
+    return send_file(
+        pdf_buffer,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=filename
+    )

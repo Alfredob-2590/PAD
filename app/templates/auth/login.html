@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Connexion — PAD Pointage{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center min-vh-75 align-items-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card pad-card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="pad-logo-lg mb-2">PAD</div>
+                    <h4 class="fw-bold text-pad-blue">Connexion</h4>
+                    <p class="text-muted small">Système de pointage & badges</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    {{ form.hidden_tag() if form else '' }}
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control form-control-lg" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password" name="password" class="form-control form-control-lg" required>
+                    </div>
+                    <button type="submit" class="btn btn-pad-primary w-100 btn-lg">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

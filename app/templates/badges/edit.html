@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Modifier le badge — PAD{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('badges.library') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h2 class="mb-0 fw-bold text-pad-blue">Modifier le badge</h2>
+        </div>
+
+        <div class="card pad-card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Photo</label>
+                        <div class="d-flex gap-3 align-items-start">
+                            {% if employee.photo_path %}
+                            <img src="{{ url_for('static', filename=employee.photo_path) }}"
+                                 class="rounded-3 border" width="120" height="120" style="object-fit:cover;">
+                            {% endif %}
+                            <div>
+                                <input type="file" name="photo" accept="image/*" capture="user" class="form-control mb-2">
+                                <small class="text-muted">Laissez vide pour conserver la photo actuelle</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nom(s) *</label>
+                            <input type="text" name="nom" class="form-control" value="{{ employee.nom }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Prénom(s) *</label>
+                            <input type="text" name="prenom" class="form-control" value="{{ employee.prenom }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fonction / Poste</label>
+                            <input type="text" name="fonction" class="form-control" value="{{ employee.fonction or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Direction / Service *</label>
+                            <input type="text" name="service" class="form-control" value="{{ employee.service }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Matricule *</label>
+                            <input type="text" name="matricule" class="form-control" value="{{ employee.matricule }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Téléphone</label>
+                            <input type="tel" name="telephone" class="form-control" value="{{ employee.telephone or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-pad-primary px-4">Enregistrer les modifications</button>
+                        <a href="{{ url_for('badges.library') }}" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

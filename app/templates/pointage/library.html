@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Historique des pointages — PAD{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h2 class="mb-1 fw-bold text-pad-blue">Historique des pointages</h2>
+        <p class="text-muted mb-0">Derniers enregistrements</p>
+    </div>
+    <a href="{{ url_for('pointage.scan') }}" class="btn btn-pad-primary">
+        <i class="bi bi-qr-code-scan me-2"></i>Nouveau pointage
+    </a>
+</div>
+
+<div class="card pad-card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-pad">
+                <tr>
+                    <th>Photo</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Matricule</th>
+                    <th>Type</th>
+                    <th>Statut</th>
+                    <th>Retard</th>
+                    <th>Position</th>
+                    <th>Date / Heure</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for att in attendances %}
+                <tr>
+                    <td>
+                        {% if att.employee.photo_path %}
+                        <img src="{{ url_for('static', filename=att.employee.photo_path) }}"
+                             class="rounded-circle" width="40" height="40" style="object-fit:cover;">
+                        {% else %}
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                             style="width:40px;height:40px;">
+                            <i class="bi bi-person text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ att.employee.nom }}</td>
+                    <td>{{ att.employee.prenom }}</td>
+                    <td>{{ att.employee.matricule }}</td>
+                    <td>
+                        {% if att.type == 'arrivee' %}Arrivée
+                        {% elif att.type == 'depart' %}Départ
+                        {% elif att.type == 'pause_depart' %}Départ pause
+                        {% else %}Retour pause{% endif %}
+                    </td>
+                    <td>
+                        {% if att.status in ['a_lheure', 'pause_ok', 'ok'] %}
+                            <span class="badge bg-success">À l’heure</span>
+                        {% elif att.status in ['retard', 'pause_depasse'] %}
+                            <span class="badge bg-danger">En retard</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ att.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if att.late_minutes and att.late_minutes > 0 %}
+                            <span class="text-danger fw-semibold">+{{ att.late_minutes }} min</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="small">
+                        {% if att.latitude and att.longitude %}
+                        <a href="https://www.google.com/maps?q={{ att.latitude }},{{ att.longitude }}"
+                           target="_blank" class="text-decoration-none">
+                            <i class="bi bi-geo-alt"></i> Voir
+                        </a>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="small text-nowrap">{{ att.timestamp.strftime('%d/%m/%Y %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center py-5 text-muted">
+                        Aucun pointage enregistré pour le moment
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

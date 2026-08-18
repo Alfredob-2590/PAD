@@ -1,0 +1,80 @@
+:root {
+    --pad-blue: #293A8A;
+    --pad-red: #EA3F26;
+    --pad-blue-light: #3a4ea8;
+    --pad-bg: #F8F9FC;
+}
+
+body {
+    background-color: var(--pad-bg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.pad-navbar {
+    background-color: var(--pad-blue) !important;
+}
+
+.pad-logo {
+    background: var(--pad-red);
+    color: white;
+    font-weight: 800;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+.pad-logo-lg {
+    background: var(--pad-red);
+    color: white;
+    font-weight: 800;
+    padding: 0.5rem 1.2rem;
+    border-radius: 10px;
+    font-size: 1.8rem;
+    display: inline-block;
+    letter-spacing: 1px;
+}
+
+.text-pad-blue { color: var(--pad-blue) !important; }
+
+.btn-pad-primary {
+    background-color: var(--pad-blue);
+    border-color: var(--pad-blue);
+    color: white;
+}
+.btn-pad-primary:hover {
+    background-color: var(--pad-blue-light);
+    border-color: var(--pad-blue-light);
+    color: white;
+}
+
+.btn-outline-pad {
+    border-color: var(--pad-blue);
+    color: var(--pad-blue);
+}
+.btn-outline-pad:hover, .btn-check:checked + .btn-outline-pad {
+    background-color: var(--pad-blue);
+    color: white;
+}
+
+.pad-card {
+    border-radius: 12px;
+}
+
+.table-pad {
+    background-color: var(--pad-blue);
+    color: white;
+}
+.table-pad th {
+    font-weight: 500;
+    font-size: 0.875rem;
+    border: none;
+    padding: 0.85rem 1rem;
+}
+
+.min-vh-75 { min-height: 75vh; }
+
+/* Mobile optimizations */
+@media (max-width: 576px) {
+    .table-responsive { font-size: 0.85rem; }
+}

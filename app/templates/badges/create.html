@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Créer un badge — PAD{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ url_for('badges.library') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h2 class="mb-0 fw-bold text-pad-blue">Créer un badge</h2>
+        </div>
+
+        <div class="card pad-card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data" id="badgeForm">
+                    <!-- Photo + Caméra -->
+                    <!-- ========== ZONE PHOTO + CAMÉRA ========== -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Photo de l’agent</label>
+
+                        <div class="d-flex flex-column flex-sm-row gap-4 align-items-start">
+                            <!-- Aperçu -->
+                            <div class="position-relative">
+                                <img id="photoPreview"
+                                     src="{{ url_for('static', filename='img/avatar-placeholder.png') }}"
+                                     class="rounded-3 border object-fit-cover shadow-sm"
+                                     width="160" height="160"
+                                     alt="Aperçu photo"
+                                     style="background:#f0f0f0;">
+
+                                <video id="cameraPreview"
+                                       class="rounded-3 border d-none shadow-sm"
+                                       width="160" height="160"
+                                       autoplay playsinline muted
+                                       style="object-fit: cover; transform: scaleX(-1);">
+                                </video>
+                            </div>
+
+                            <!-- Boutons -->
+                            <div class="d-flex flex-column gap-2" style="min-width: 220px;">
+                                <input type="file"
+                                       name="photo"
+                                       id="photoInput"
+                                       accept="image/*"
+                                       capture="user"
+                                       class="form-control form-control-sm">
+
+                                <button type="button" class="btn btn-outline-pad" id="btnCamera">
+                                    <i class="bi bi-camera-video me-2"></i>Activer la caméra
+                                </button>
+
+                                <button type="button" class="btn btn-pad-primary d-none" id="btnCapture">
+                                    <i class="bi bi-camera-fill me-2"></i>Prendre la photo
+                                </button>
+
+                                <button type="button" class="btn btn-outline-secondary d-none" id="btnStopCamera">
+                                    <i class="bi bi-x-circle me-2"></i>Arrêter la caméra
+                                </button>
+
+                                <div id="cameraStatus" class="small text-muted mt-1"></div>
+                            </div>
+                        </div>
+
+                        <!-- Champ caché qui reçoit la photo prise par la caméra -->
+                        <input type="hidden" name="photo_base64" id="photoBase64">
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nom(s) <span class="text-danger">*</span></label>
+                            <input type="text" name="nom" class="form-control" required maxlength="80">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Prénom(s) <span class="text-danger">*</span></label>
+                            <input type="text" name="prenom" class="form-control" required maxlength="80">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fonction / Poste</label>
+                            <input type="text" name="fonction" class="form-control" maxlength="100">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Direction / Service <span class="text-danger">*</span></label>
+                            <input type="text" name="service" class="form-control" required maxlength="80" 
+                                   placeholder="ex: Direction RH">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Matricule <span class="text-danger">*</span></label>
+                            <input type="text" name="matricule" class="form-control" required maxlength="30">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Téléphone</label>
+                            <input type="tel" name="telephone" class="form-control" maxlength="20">
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-pad-primary px-4">
+                            <i class="bi bi-check-lg me-2"></i>Générer le badge
+                        </button>
+                        <a href="{{ url_for('badges.library') }}" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+{% endblock %}

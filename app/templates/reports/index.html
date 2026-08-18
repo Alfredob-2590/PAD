@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Rapports de pointage — PAD{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-pad-blue mb-1">Rapports de pointage</h2>
+<p class="text-muted mb-4">Générez un fichier Excel avec filtres combinés</p>
+
+<div class="card pad-card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('reports.export_excel') }}">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Date début</label>
+                    <input type="date" name="date_from" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date fin</label>
+                    <input type="date" name="date_to" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Heure début</label>
+                    <input type="time" name="time_from" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Heure fin</label>
+                    <input type="time" name="time_to" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Nom</label>
+                    <input type="text" name="nom" class="form-control" placeholder="Filtrer par nom">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Prénom</label>
+                    <input type="text" name="prenom" class="form-control" placeholder="Filtrer par prénom">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Matricule</label>
+                    <input type="text" name="matricule" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Identifiant unique</label>
+                    <input type="text" name="unique_id" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Service</label>
+                    <input type="text" name="service" class="form-control">
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-pad-primary">
+                    <i class="bi bi-file-earmark-excel me-2"></i>Générer le fichier Excel
+                </button>
+                <button type="reset" class="btn btn-outline-secondary">Réinitialiser</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4 small">
+    <i class="bi bi-info-circle me-2"></i>
+    Le rapport inclut automatiquement le <strong>cumul des retards</strong> et des <strong>absences en heures</strong>.
+</div>
+{% endblock %}
