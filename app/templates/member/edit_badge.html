@@ -1,0 +1,63 @@
+{% extends "base_member.html" %}
+{% block title %}Modifier mon badge — PAD{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('member.badge') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="mb-0 fw-bold text-pad-blue">Modifier mon badge</h2>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Photo</label>
+                <div class="d-flex gap-3 align-items-start">
+                    {% if employee.photo_path %}
+                    <img src="{{ url_for('static', filename=employee.photo_path) }}"
+                         class="rounded-3 border" width="100" height="100" style="object-fit:cover;">
+                    {% endif %}
+                    <div>
+                        <input type="file" name="photo" accept="image/*" class="form-control mb-1">
+                        <small class="text-muted">Laissez vide pour conserver la photo actuelle</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Nom</label>
+                    <input type="text" class="form-control" value="{{ employee.nom }}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Prénom</label>
+                    <input type="text" class="form-control" value="{{ employee.prenom }}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Matricule</label>
+                    <input type="text" class="form-control" value="{{ employee.matricule }}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Service</label>
+                    <input type="text" class="form-control" value="{{ employee.service }}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Fonction / Poste</label>
+                    <input type="text" name="fonction" class="form-control" value="{{ employee.fonction or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Téléphone</label>
+                    <input type="tel" name="telephone" class="form-control" value="{{ employee.telephone or '' }}">
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-pad-primary">Enregistrer</button>
+                <a href="{{ url_for('member.badge') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

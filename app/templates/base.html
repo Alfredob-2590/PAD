@@ -50,7 +50,25 @@
             <i class="bi bi-clock-history"></i> Historique
         </a>
     </li>
+
+    <li class="nav-item">
+    <a class="nav-link" href="{{ url_for('agenda.index') }}">
+        <i class="bi bi-calendar-event"></i> Agenda
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{{ url_for('reports.index') }}">
+        <i class="bi bi-file-earmark-excel"></i> Rapports
+    </a>
+</li>
 </ul>
+{% if current_user.is_authenticated and current_user.role == 'admin' %}
+<li class="nav-item">
+    <a class="nav-link" href="{{ url_for('pointage.process_daily') }}">
+        <i class="bi bi-gear"></i> Traitement journalier
+    </a>
+</li>
+{% endif %}
                <div class="d-flex align-items-center gap-3">
                    <span class="text-white-50 small d-none d-md-inline">
                        {{ current_user.name or current_user.email }}

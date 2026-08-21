@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, redirect, url_for
 from app.config import Config
 from app.extensions import db, migrate, login_manager
 from app.models import User
@@ -17,32 +17,29 @@ def create_app(config_class=Config):
     def load_user(user_id):
         return User.query.get(int(user_id))
 
-    # Création du dossier uploads
+    # Dossier uploads
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-    # ---------- Blueprints ----------
+    # ========== BLUEPRINTS ==========
     from app.auth.routes import bp as auth_bp
     from app.badges.routes import bp as badges_bp
     from app.pointage.routes import bp as pointage_bp
-    from app.main.routes import bp as main_bp   # si vous l'avez encore
+    from app.agenda.routes import bp as agenda_bp
+    from app.reports.routes import bp as reports_bp
+    from app.member.routes import bp as member_bp
+    from app.admin.routes import bp as admin_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(badges_bp)
     app.register_blueprint(pointage_bp)
-    
-    # Si vous avez le blueprint main :
-    try:
-        app.register_blueprint(main_bp)
-    except NameError:
-        pass
+    app.register_blueprint(agenda_bp)
+    app.register_blueprint(reports_bp)
+    app.register_blueprint(member_bp)
+    app.register_blueprint(admin_bp)
 
-    # Route d'accueil de secours (si pas de main)
+    # ========== Route d'accueil ==========
     @app.route("/")
     def index():
-        from flask_login import current_user
-        from flask import redirect, url_for
-        if current_user.is_authenticated:
-            return redirect(url_for("badges.library"))
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("pointage.scan"))
 
     return app

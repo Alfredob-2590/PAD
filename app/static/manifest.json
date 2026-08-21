@@ -3,10 +3,11 @@
   "short_name": "PAD",
   "description": "Système de badges et pointage PAD",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#293A8A",
   "theme_color": "#293A8A",
-  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/static/img/icon-192.png",

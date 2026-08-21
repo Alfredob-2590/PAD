@@ -1,11 +1,11 @@
-{% extends "base.html" %}
+{% extends "base_admin.html" %}
 {% block title %}Rapports de pointage — PAD{% endblock %}
 
 {% block content %}
-<h2 class="fw-bold text-pad-blue mb-1">Rapports de pointage</h2>
-<p class="text-muted mb-4">Générez un fichier Excel avec filtres combinés</p>
+<h2 class="fw-bold text-pad-blue mb-1">Rapports & Filtres de pointage</h2>
+<p class="text-muted mb-4">Filtrez et exportez les pointages avec calcul automatique des retards</p>
 
-<div class="card pad-card border-0 shadow-sm">
+<div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
         <form method="POST" action="{{ url_for('reports.export_excel') }}">
             <div class="row g-3">
@@ -25,40 +25,57 @@
                     <label class="form-label">Heure fin</label>
                     <input type="time" name="time_to" class="form-control">
                 </div>
-                <div class="col-md-4">
+
+                <div class="col-md-3">
                     <label class="form-label">Nom</label>
-                    <input type="text" name="nom" class="form-control" placeholder="Filtrer par nom">
+                    <input type="text" name="nom" class="form-control" placeholder="Nom">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label">Prénom</label>
-                    <input type="text" name="prenom" class="form-control" placeholder="Filtrer par prénom">
+                    <input type="text" name="prenom" class="form-control" placeholder="Prénom">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label">Matricule</label>
                     <input type="text" name="matricule" class="form-control">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label">Identifiant unique</label>
                     <input type="text" name="unique_id" class="form-control">
                 </div>
+
                 <div class="col-md-4">
                     <label class="form-label">Service</label>
                     <input type="text" name="service" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Statut</label>
+                    <select name="status" class="form-select">
+                        <option value="">— Tous —</option>
+                        <option value="a_lheure">À l’heure</option>
+                        <option value="retard">En retard</option>
+                        <option value="oublie_arrivee">Oubli d’arrivée</option>
+                        <option value="anomalie_oublie_arrivee">Anomalie</option>
+                        <option value="pause_ok">Pause OK</option>
+                        <option value="pause_depasse">Pause dépassée</option>
+                        <option value="absence_injustifiee">Absence injustifiée</option>
+                        <option value="absence_justifiee">Absence justifiée</option>
+                        <option value="depart_auto">Départ automatique</option>
+                        <option value="pointage_en_periode_absence">Conflit Agenda</option>
+                    </select>
                 </div>
             </div>
 
             <div class="mt-4 d-flex gap-2">
                 <button type="submit" class="btn btn-pad-primary">
-                    <i class="bi bi-file-earmark-excel me-2"></i>Générer le fichier Excel
+                    <i class="bi bi-file-earmark-excel me-2"></i>Exporter en Excel
                 </button>
-                <button type="reset" class="btn btn-outline-secondary">Réinitialiser</button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="alert alert-info mt-4 small">
+<div class="alert alert-info small">
     <i class="bi bi-info-circle me-2"></i>
-    Le rapport inclut automatiquement le <strong>cumul des retards</strong> et des <strong>absences en heures</strong>.
+    Le fichier Excel contient automatiquement le <strong>cumul des retards en minutes et en heures</strong>.
 </div>
 {% endblock %}

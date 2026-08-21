@@ -1,5 +1,5 @@
-{% extends "base.html" %}
-{% block title %}Connexion — PAD Pointage{% endblock %}
+{% extends "base_public.html" %}
+{% block title %}Connexion — PAD{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center min-vh-75 align-items-center">
@@ -8,26 +8,55 @@
             <div class="card-body p-4 p-md-5">
                 <div class="text-center mb-4">
                     <div class="pad-logo-lg mb-2">PAD</div>
-                    <h4 class="fw-bold text-pad-blue">Connexion</h4>
-                    <p class="text-muted small">Système de pointage & badges</p>
+                    <h4 class="fw-bold text-pad-blue">Espace Membre</h4>
                 </div>
-                
+
+                <!-- Choix du type de connexion -->
+                <ul class="nav nav-pills nav-fill mb-4" id="loginTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-type="agent">Agent</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-type="admin">Administrateur</button>
+                    </li>
+                </ul>
+
                 <form method="POST" action="{{ url_for('auth.login') }}">
-                    {{ form.hidden_tag() if form else '' }}
+                    <input type="hidden" name="login_type" id="login_type" value="agent">
+
                     <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control form-control-lg" required autofocus>
+                        <label class="form-label" id="label-identifier">Nom</label>
+                        <input type="text" name="identifier" class="form-control form-control-lg" required autofocus>
                     </div>
                     <div class="mb-4">
-                        <label class="form-label">Mot de passe</label>
+                        <label class="form-label" id="label-password">Matricule</label>
                         <input type="password" name="password" class="form-control form-control-lg" required>
                     </div>
                     <button type="submit" class="btn btn-pad-primary w-100 btn-lg">
-                        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                        Se connecter
                     </button>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+document.querySelectorAll('#loginTabs .nav-link').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#loginTabs .nav-link').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const type = this.dataset.type;
+        document.getElementById('login_type').value = type;
+
+        if (type === 'admin') {
+            document.getElementById('label-identifier').textContent = 'Email';
+            document.getElementById('label-password').textContent = 'Mot de passe';
+        } else {
+            document.getElementById('label-identifier').textContent = 'Nom';
+            document.getElementById('label-password').textContent = 'Matricule';
+        }
+    });
+});
+</script>
 {% endblock %}

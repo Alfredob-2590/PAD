@@ -15,6 +15,8 @@ from app.extensions import db
 from app.models import Employee
 from app.utils.qr import generate_qr_payload, create_qr_image
 from app.utils.pdf_badge import generate_badge_pdf
+from app.extensions import db
+from app.models import Employee
 
 bp = Blueprint("badges", __name__, url_prefix="/badges")
 
@@ -49,63 +51,99 @@ def library():
     return render_template("badges/library.html", employees=employees)
 
 @bp.route("/create", methods=["GET", "POST"])
-@login_required
 def create():
     if request.method == "POST":
         nom = request.form.get("nom", "").strip().upper()
         prenom = request.form.get("prenom", "").strip().title()
-        fonction = request.form.get("fonction", "").strip()
+        fonction = request.form.get("fonction", "").strip() or None
         service = request.form.get("service", "").strip()
         matricule = request.form.get("matricule", "").strip()
-        telephone = request.form.get("telephone", "").strip()
+        telephone = request.form.get("telephone", "").strip() or None
 
-        # Validation basique
         if not all([nom, prenom, service, matricule]):
             flash("Les champs Nom, Prénom, Service et Matricule sont obligatoires.", "danger")
             return redirect(url_for("badges.create"))
 
-        # Anti-doublon Nom + Prénom
-        existing = Employee.query.filter_by(nom=nom, prenom=prenom).first()
-        if existing:
+        # ===== Vérification : l'agent doit figurer dans « Agents en poste » =====
+        agent = Employee.query.filter(
+            db.func.upper(Employee.nom) == nom,
+            db.func.lower(Employee.prenom) == prenom.lower(),
+            Employee.is_active == True
+        ).first()
+
+        # Contrôle plus strict avec le matricule si fourni
+        if not agent:
+            agent = Employee.query.filter(
+                Employee.matricule == matricule,
+                Employee.is_active == True
+            ).first()
+
+        if not agent:
             flash(
-                f"Un agent avec le nom « {prenom} {nom} » existe déjà "
-                f"(Matricule : {existing.matricule}, ID : {existing.unique_id}).",
+                "Votre nom ne figure pas dans la liste des agents en poste. "
+                "Vous ne pouvez pas créer un badge. "
+                "Veuillez contacter l'administration.",
                 "danger"
             )
             return redirect(url_for("badges.create"))
 
-        # Vérification matricule unique
-        if Employee.query.filter_by(matricule=matricule).first():
-            flash("Ce matricule est déjà utilisé.", "danger")
+        # Vérifier que le matricule correspond bien
+        if agent.matricule != matricule:
+            flash(
+                "Le matricule saisi ne correspond pas à l'agent enregistré en poste. "
+                "Vous ne pouvez pas créer un badge.",
+                "danger"
+            )
             return redirect(url_for("badges.create"))
 
-        # Génération ID unique
-        year = datetime.now().year
-        unique_id = f"{year}-{str(uuid.uuid4().int)[:5].zfill(5)}"
-        qr_payload = generate_qr_payload(unique_id, service)
+        # Si le badge existe déjà
+        if agent.qr_payload:
+            flash(
+                f"Un badge existe déjà pour {agent.prenom} {agent.nom}. "
+                "Vous pouvez le télécharger depuis votre espace membre.",
+                "warning"
+            )
+            return redirect(url_for("badges.create"))
+
+        # ===== Création / finalisation du badge pour l'agent existant =====
+        from app.utils.qr import generate_qr_payload
+        import os
+        import base64
+        from flask import current_app
 
         # Photo
         photo_file = request.files.get("photo")
         photo_base64 = request.form.get("photo_base64")
-        photo_rel_path = save_photo(photo_file, photo_base64, unique_id)
+        photo_rel_path = None
 
-        emp = Employee(
-            unique_id=unique_id,
-            nom=nom,
-            prenom=prenom,
-            fonction=fonction or None,
-            service=service,
-            matricule=matricule,
-            telephone=telephone or None,
-            photo_path=photo_rel_path,
-            qr_payload=qr_payload
-        )
+        upload_folder = current_app.config["UPLOAD_FOLDER"]
+        filename = f"{agent.unique_id}.jpg"
+        full_path = os.path.join(upload_folder, filename)
 
-        db.session.add(emp)
+        if photo_base64 and photo_base64.startswith("data:image"):
+            header, encoded = photo_base64.split(",", 1)
+            data = base64.b64decode(encoded)
+            with open(full_path, "wb") as f:
+                f.write(data)
+            photo_rel_path = f"uploads/{filename}"
+        elif photo_file and photo_file.filename:
+            photo_file.save(full_path)
+            photo_rel_path = f"uploads/{filename}"
+
+        # Mise à jour de l'agent existant
+        agent.fonction = fonction
+        agent.service = service or agent.service
+        agent.telephone = telephone or agent.telephone
+        if photo_rel_path:
+            agent.photo_path = photo_rel_path
+
+        agent.qr_payload = generate_qr_payload(agent.unique_id, agent.service)
+
         db.session.commit()
 
-        flash(f"Badge de {prenom} {nom} créé avec succès (ID : {unique_id}).", "success")
-        return redirect(url_for("badges.library"))
+        flash(f"Badge de {agent.prenom} {agent.nom} créé avec succès.", "success")
+        return redirect(url_for("badges.library") if current_user.is_authenticated and getattr(current_user, 'role', None) == 'admin'
+                        else url_for("pointage.scan"))
 
     return render_template("badges/create.html")
 

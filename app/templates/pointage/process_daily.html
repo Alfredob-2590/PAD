@@ -1,0 +1,66 @@
+{% extends "base_admin.html" %}
+{% block title %}Traitement journalier — PAD{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold text-pad-blue mb-1">Traitement journalier</h2>
+    <p class="text-muted mb-0">Analyse automatique des pointages et absences pour une date donnée</p>
+</div>
+
+<div class="row g-4">
+    <!-- Formulaire -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Lancer le traitement</h5>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Date à traiter</label>
+                        <input type="date" name="target_date" class="form-control" required>
+                        <div class="form-text">
+                            Par défaut, traite la veille si vous ne choisissez rien (selon la logique serveur).
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-pad-primary">
+                        <i class="bi bi-gear me-2"></i>Lancer le traitement
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explications -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Règles appliquées</h5>
+                <ul class="mb-0">
+                    <li class="mb-2">
+                        <strong>Aucun pointage + pas d’Agenda</strong><br>
+                        <span class="text-muted small">→ Création d’une <span class="badge bg-danger">Absence injustifiée</span></span>
+                    </li>
+                    <li class="mb-2">
+                        <strong>Aucun pointage + Agenda (congé, mission, maladie…)</strong><br>
+                        <span class="text-muted small">→ Création d’une <span class="badge bg-primary">Absence justifiée</span></span>
+                    </li>
+                    <li class="mb-2">
+                        <strong>Arrivée sans Départ</strong><br>
+                        <span class="text-muted small">→ Création d’un <span class="badge bg-warning text-dark">Départ automatique</span> à 15h30</span>
+                    </li>
+                    <li class="mb-2">
+                        <strong>Pointage pendant une période d’absence</strong><br>
+                        <span class="text-muted small">→ Statut <span class="badge bg-secondary">Conflit Agenda</span> + commentaire</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-3 small mb-0">
+            <i class="bi bi-info-circle me-2"></i>
+            Ce traitement peut être lancé chaque soir. Les résultats apparaissent dans
+            <a href="{{ url_for('pointage.library') }}">l’historique des pointages</a>
+            et dans les <a href="{{ url_for('reports.index') }}">rapports Excel</a>.
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base_admin.html" %}
+{% block title %}Résultats du traitement — PAD{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-pad-blue mb-1">Résultats du traitement</h2>
+        <p class="text-muted mb-0">Date traitée : <strong>{{ results.target_date }}</strong></p>
+    </div>
+    <a href="{{ url_for('pointage.process_daily') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Nouveau traitement
+    </a>
+</div>
+
+<!-- Compteurs cliquables -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <a href="#detail-injustifiees" class="text-decoration-none" data-bs-toggle="collapse">
+            <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-danger">{{ results.absences_injustifiees }}</div>
+                    <div class="small text-muted">Absences injustifiées</div>
+                    <div class="small text-primary mt-1">Voir la liste ↓</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="#detail-justifiees" class="text-decoration-none" data-bs-toggle="collapse">
+            <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-primary">{{ results.absences_justifiees }}</div>
+                    <div class="small text-muted">Absences justifiées</div>
+                    <div class="small text-primary mt-1">Voir la liste ↓</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="#detail-depart" class="text-decoration-none" data-bs-toggle="collapse">
+            <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-warning">{{ results.depart_auto }}</div>
+                    <div class="small text-muted">Départs automatiques</div>
+                    <div class="small text-primary mt-1">Voir la liste ↓</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="#detail-conflits" class="text-decoration-none" data-bs-toggle="collapse">
+            <div class="card border-0 shadow-sm h-100 border-start border-secondary border-4">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-secondary">{{ results.conflits }}</div>
+                    <div class="small text-muted">Conflits Agenda</div>
+                    <div class="small text-primary mt-1">Voir la liste ↓</div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Listes dépliables -->
+{% macro detail_table(group_key, title, items, badge_class) %}
+<div class="collapse mb-3" id="detail-{{ group_key }}">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <strong>{{ title }} ({{ items|length }})</strong>
+            {% if items %}
+            <form method="POST" action="{{ url_for('pointage.process_daily_notify') }}" class="d-inline">
+                <input type="hidden" name="group" value="{{ group_key }}">
+                <button type="submit" class="btn btn-sm btn-outline-primary"
+                        onclick="return confirm('Notifier par email tous les agents de cette liste ?');">
+                    <i class="bi bi-envelope me-1"></i>Notifier par email
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        <div class="card-body p-0">
+            {% if items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Matricule</th>
+                            <th>Service</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in items %}
+                        <tr>
+                            <td class="fw-semibold">{{ a.nom }}</td>
+                            <td>{{ a.prenom }}</td>
+                            <td>{{ a.matricule }}</td>
+                            <td>{{ a.service }}</td>
+                            <td class="small">{{ a.email or '—' }}</td>
+                            <td class="small">{{ a.telephone or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center py-4 mb-0">Aucun agent dans cette catégorie</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{{ detail_table('injustifiees', 'Absences injustifiées', results.details.absences_injustifiees, 'danger') }}
+{{ detail_table('justifiees', 'Absences justifiées', results.details.absences_justifiees, 'primary') }}
+{{ detail_table('depart', 'Départs automatiques', results.details.depart_auto, 'warning') }}
+{{ detail_table('conflits', 'Conflits Agenda', results.details.conflits, 'secondary') }}
+
+{% endblock %}

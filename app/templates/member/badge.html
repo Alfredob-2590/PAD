@@ -1,0 +1,60 @@
+{% extends "base_member.html" %}
+{% block title %}Mon Badge — PAD{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-pad-blue mb-1">Mon Badge</h2>
+        <p class="text-muted mb-0">{{ employee.prenom }} {{ employee.nom }}</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-pad">
+                <tr>
+                    <th>Photo</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Service</th>
+                    <th>Matricule</th>
+                    <th>ID Unique</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        {% if employee.photo_path %}
+                        <img src="{{ url_for('static', filename=employee.photo_path) }}"
+                             class="rounded-circle object-fit-cover" width="48" height="48" alt="Photo">
+                        {% else %}
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                             style="width:48px;height:48px;">
+                            <i class="bi bi-person text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ employee.nom }}</td>
+                    <td>{{ employee.prenom }}</td>
+                    <td><span class="badge bg-light text-dark">{{ employee.service }}</span></td>
+                    <td>{{ employee.matricule }}</td>
+                    <td><code class="small">{{ employee.unique_id }}</code></td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ url_for('member.edit_badge') }}" class="btn btn-outline-secondary" title="Modifier">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </a>
+                            <a href="{{ url_for('badges.download_pdf', id=employee.id) }}"
+                               class="btn btn-outline-primary" title="Imprimer">
+                                <i class="bi bi-printer"></i> Imprimer
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

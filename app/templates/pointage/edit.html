@@ -1,0 +1,86 @@
+{% extends "base_admin.html" %}
+{% block title %}Modifier un pointage — PAD{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('pointage.library') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="mb-0 fw-bold text-pad-blue">Modifier le pointage</h2>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <p class="text-muted small mb-4">
+            Agent : <strong>{{ att.employee.prenom }} {{ att.employee.nom }}</strong>
+            ({{ att.employee.matricule }})
+        </p>
+
+        <form method="POST">
+            <div class="row g-3">
+                <!-- Date et Heure -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Date</label>
+                    <input type="date" name="date" class="form-control"
+                           value="{{ att.timestamp.strftime('%Y-%m-%d') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Heure</label>
+                    <input type="time" name="time" class="form-control"
+                           value="{{ att.timestamp.strftime('%H:%M') }}" required>
+                </div>
+
+                <!-- Type -->
+                <div class="col-md-6">
+                    <label class="form-label">Type</label>
+                    <select name="type" class="form-select" required>
+                        <option value="arrivee" {% if att.type == 'arrivee' %}selected{% endif %}>Arrivée</option>
+                        <option value="depart" {% if att.type == 'depart' %}selected{% endif %}>Départ</option>
+                        <option value="pause_depart" {% if att.type == 'pause_depart' %}selected{% endif %}>Départ pause</option>
+                        <option value="pause_retour" {% if att.type == 'pause_retour' %}selected{% endif %}>Retour pause</option>
+                        <option value="absence" {% if att.type == 'absence' %}selected{% endif %}>Absence</option>
+                    </select>
+                </div>
+
+                <!-- Statut -->
+                <div class="col-md-6">
+                    <label class="form-label">Statut</label>
+                    <select name="status" class="form-select">
+                        <option value="a_lheure" {% if att.status == 'a_lheure' %}selected{% endif %}>À l’heure</option>
+                        <option value="retard" {% if att.status == 'retard' %}selected{% endif %}>En retard</option>
+                        <option value="oublie_arrivee" {% if att.status == 'oublie_arrivee' %}selected{% endif %}>Oubli arrivée</option>
+                        <option value="anomalie_oublie_arrivee" {% if att.status == 'anomalie_oublie_arrivee' %}selected{% endif %}>Anomalie</option>
+                        <option value="pause_ok" {% if att.status == 'pause_ok' %}selected{% endif %}>Pause OK</option>
+                        <option value="pause_depasse" {% if att.status == 'pause_depasse' %}selected{% endif %}>Pause dépassée</option>
+                        <option value="absence_injustifiee" {% if att.status == 'absence_injustifiee' %}selected{% endif %}>Absence injustifiée</option>
+                        <option value="absence_justifiee" {% if att.status == 'absence_justifiee' %}selected{% endif %}>Absence justifiée</option>
+                        <option value="depart_auto" {% if att.status == 'depart_auto' %}selected{% endif %}>Départ automatique</option>
+                        <option value="pointage_en_periode_absence" {% if att.status == 'pointage_en_periode_absence' %}selected{% endif %}>Conflit Agenda</option>
+                    </select>
+                </div>
+
+                <!-- Minutes de retard -->
+                <div class="col-md-6">
+                    <label class="form-label">Minutes de retard</label>
+                    <input type="number" name="late_minutes" class="form-control"
+                           value="{{ att.late_minutes or 0 }}" min="0">
+                </div>
+
+                <!-- Commentaire -->
+                <div class="col-12">
+                    <label class="form-label">Commentaire / Motif de révision</label>
+                    <textarea name="comment" class="form-control" rows="3"
+                              placeholder="Ex: Correction suite à panne électrique, justificatif reçu...">{{ att.comment or '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-pad-primary">
+                    <i class="bi bi-check-lg me-1"></i> Enregistrer les modifications
+                </button>
+                <a href="{{ url_for('pointage.library') }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

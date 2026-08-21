@@ -1,0 +1,39 @@
+{% extends "base_member.html" %}
+{% block title %}Accueil — Espace Membre{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold text-pad-blue mb-1">
+        Bienvenue, {{ employee.prenom }} {{ employee.nom }}
+    </h2>
+    <p class="text-muted">Espace personnel — {{ employee.service }}</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-badge me-2 text-pad-blue"></i>Mon Badge</h5>
+                <p class="text-muted small mb-3">
+                    Consultez, modifiez ou imprimez votre badge professionnel.
+                </p>
+                <a href="{{ url_for('member.badge') }}" class="btn btn-pad-primary">
+                    Accéder à mon badge
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-pad-blue"></i>Informations</h5>
+                <ul class="list-unstyled mb-0 small">
+                    <li><strong>Matricule :</strong> {{ employee.matricule }}</li>
+                    <li><strong>Service :</strong> {{ employee.service }}</li>
+                    <li><strong>Fonction :</strong> {{ employee.fonction or '—' }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

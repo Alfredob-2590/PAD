@@ -1,0 +1,84 @@
+{% extends "base_admin.html" %}
+{% block title %}Assiduité — Agents sans retard — PAD{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold text-pad-blue mb-1">Assiduité — Agents sans retard</h2>
+    <p class="text-muted mb-0">Filtrez par période ou par mois, puis générez un certificat PDF</p>
+</div>
+
+<!-- Filtres -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Mois (filtre rapide)</label>
+                <input type="month" name="month" class="form-control" value="{{ month }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date début</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date fin</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-pad-primary w-100">
+                    <i class="bi bi-search me-1"></i> Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if period_label %}
+<div class="alert alert-info small">
+    Période : <strong>{{ period_label }}</strong> —
+    <strong>{{ agents|length }}</strong> agent(s) sans retard
+    (avec au moins une activité de pointage sur la période).
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-pad">
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Matricule</th>
+                    <th>Service</th>
+                    <th class="text-end">Certificat</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in agents %}
+                <tr>
+                    <td class="fw-semibold">{{ emp.nom }}</td>
+                    <td>{{ emp.prenom }}</td>
+                    <td>{{ emp.matricule }}</td>
+                    <td>{{ emp.service }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.assiduite_certificat', id=emp.id, date_from=date_from, date_to=date_to, period=period_label) }}"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-file-earmark-pdf me-1"></i> Générer le certificat
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        {% if period_label %}
+                            Aucun agent sans retard sur cette période
+                        {% else %}
+                            Choisissez un mois ou une période pour afficher les résultats
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

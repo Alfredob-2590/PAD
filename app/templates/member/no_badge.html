@@ -1,0 +1,23 @@
+{% extends "base_member.html" %}
+{% block title %}Badge manquant — PAD{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <div class="alert alert-warning mx-auto" style="max-width: 520px;">
+        <h4 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> Badge non trouvé</h4>
+        <p>
+            Bonjour <strong>{{ employee.prenom }} {{ employee.nom }}</strong>,<br>
+            vous n’avez pas encore de badge enregistré dans le système.
+        </p>
+        <p class="mb-0">
+            Vous allez être redirigé vers la page de création de badge dans quelques secondes…
+        </p>
+    </div>
+</div>
+
+<script>
+    setTimeout(function () {
+        window.location.href = "{{ url_for('badges.create') }}";
+    }, 4000);
+</script>
+{% endblock %}

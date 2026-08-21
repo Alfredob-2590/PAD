@@ -1,33 +1,48 @@
-{% extends "base.html" %}
+{% extends "base_public.html" %}
 {% block title %}Créer un badge — PAD{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="d-flex align-items-center gap-3 mb-4">
-            <a href="{{ url_for('badges.library') }}" class="btn btn-outline-secondary btn-sm">
+            <a href="{{ url_for('pointage.scan') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left"></i>
             </a>
             <h2 class="mb-0 fw-bold text-pad-blue">Créer un badge</h2>
         </div>
 
+        <div class="alert alert-info small mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Important :</strong> Seuls les 
+            <em>« Agents en poste »</em> au Centre Médico Social du PAD peuvent créer un badge.
+           
+        </div>
+
+        {% if prefill %}
+        <div class="alert alert-success small mb-4">
+            <i class="bi bi-check-circle me-2"></i>
+            Agent en poste détecté :
+            <strong>{{ prefill.prenom }} {{ prefill.nom }}</strong>
+            ({{ prefill.matricule }}) — champs préremplis.
+        </div>
+        {% endif %}
+
         <div class="card pad-card border-0 shadow-sm">
             <div class="card-body p-4">
                 <form method="POST" enctype="multipart/form-data" id="badgeForm">
-                    <!-- Photo + Caméra -->
+
                     <!-- ========== ZONE PHOTO + CAMÉRA ========== -->
                     <div class="mb-4">
                         <label class="form-label fw-semibold">Photo de l’agent</label>
-
                         <div class="d-flex flex-column flex-sm-row gap-4 align-items-start">
-                            <!-- Aperçu -->
                             <div class="position-relative">
                                 <img id="photoPreview"
                                      src="{{ url_for('static', filename='img/avatar-placeholder.png') }}"
                                      class="rounded-3 border object-fit-cover shadow-sm"
                                      width="160" height="160"
                                      alt="Aperçu photo"
-                                     style="background:#f0f0f0;">
+                                     style="background:#f0f0f0;"
+                                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22%3E%3Crect fill=%22%23eee%22 width=%22160%22 height=%22160%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22 font-size=%2214%22%3EPhoto%3C/text%3E%3C/svg%3E';">
 
                                 <video id="cameraPreview"
                                        class="rounded-3 border d-none shadow-sm"
@@ -37,7 +52,6 @@
                                 </video>
                             </div>
 
-                            <!-- Boutons -->
                             <div class="d-flex flex-column gap-2" style="min-width: 220px;">
                                 <input type="file"
                                        name="photo"
@@ -61,36 +75,47 @@
                                 <div id="cameraStatus" class="small text-muted mt-1"></div>
                             </div>
                         </div>
-
-                        <!-- Champ caché qui reçoit la photo prise par la caméra -->
                         <input type="hidden" name="photo_base64" id="photoBase64">
                     </div>
 
+                    <!-- ========== CHAMPS ========== -->
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Nom(s) <span class="text-danger">*</span></label>
-                            <input type="text" name="nom" class="form-control" required maxlength="80">
+                            <input type="text" name="nom" id="fieldNom" class="form-control"
+                                   required maxlength="80"
+                                   value="{{ prefill.nom if prefill else '' }}">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Prénom(s) <span class="text-danger">*</span></label>
-                            <input type="text" name="prenom" class="form-control" required maxlength="80">
+                            <input type="text" name="prenom" id="fieldPrenom" class="form-control"
+                                   required maxlength="80"
+                                   value="{{ prefill.prenom if prefill else '' }}">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Fonction / Poste</label>
-                            <input type="text" name="fonction" class="form-control" maxlength="100">
+                            <input type="text" name="fonction" id="fieldFonction" class="form-control"
+                                   maxlength="100"
+                                   value="{{ prefill.fonction if prefill and prefill.fonction else '' }}">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Direction / Service <span class="text-danger">*</span></label>
-                            <input type="text" name="service" class="form-control" required maxlength="80" 
-                                   placeholder="ex: Direction RH">
+                            <input type="text" name="service" id="fieldService" class="form-control"
+                                   required maxlength="80"
+                                   placeholder="ex: Direction RH"
+                                   value="{{ prefill.service if prefill else '' }}">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Matricule <span class="text-danger">*</span></label>
-                            <input type="text" name="matricule" class="form-control" required maxlength="30">
+                            <input type="text" name="matricule" id="fieldMatricule" class="form-control"
+                                   required maxlength="30"
+                                   value="{{ prefill.matricule if prefill else '' }}">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Téléphone</label>
-                            <input type="tel" name="telephone" class="form-control" maxlength="20">
+                            <input type="tel" name="telephone" id="fieldTelephone" class="form-control"
+                                   maxlength="20"
+                                   value="{{ prefill.telephone if prefill and prefill.telephone else '' }}">
                         </div>
                     </div>
 
@@ -98,7 +123,7 @@
                         <button type="submit" class="btn btn-pad-primary px-4">
                             <i class="bi bi-check-lg me-2"></i>Générer le badge
                         </button>
-                        <a href="{{ url_for('badges.library') }}" class="btn btn-outline-secondary">Annuler</a>
+                        <a href="{{ url_for('pointage.scan') }}" class="btn btn-outline-secondary">Annuler</a>
                     </div>
                 </form>
             </div>
@@ -109,4 +134,54 @@
 
 {% block extra_js %}
 <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const fieldMatricule = document.getElementById("fieldMatricule");
+    const fieldNom = document.getElementById("fieldNom");
+    const fieldPrenom = document.getElementById("fieldPrenom");
+    const fieldFonction = document.getElementById("fieldFonction");
+    const fieldService = document.getElementById("fieldService");
+    const fieldTelephone = document.getElementById("fieldTelephone");
+
+    function fillFromAgent(data) {
+        if (!data || !data.found) return;
+        if (data.has_badge) {
+            alert("Un badge existe déjà pour cet agent.");
+            return;
+        }
+        if (fieldNom) fieldNom.value = data.nom || "";
+        if (fieldPrenom) fieldPrenom.value = data.prenom || "";
+        if (fieldFonction) fieldFonction.value = data.fonction || "";
+        if (fieldService) fieldService.value = data.service || "";
+        if (fieldMatricule) fieldMatricule.value = data.matricule || "";
+        if (fieldTelephone) fieldTelephone.value = data.telephone || "";
+    }
+
+    // Auto-remplissage par matricule
+    if (fieldMatricule) {
+        fieldMatricule.addEventListener("blur", function () {
+            const m = fieldMatricule.value.trim();
+            if (m.length < 2) return;
+            fetch("/badges/api/lookup-agent?matricule=" + encodeURIComponent(m))
+                .then(function (r) { return r.json(); })
+                .then(fillFromAgent)
+                .catch(function (err) { console.error(err); });
+        });
+    }
+
+    // Auto-remplissage par nom + prénom
+    function lookupByName() {
+        const n = fieldNom ? fieldNom.value.trim() : "";
+        const p = fieldPrenom ? fieldPrenom.value.trim() : "";
+        if (n.length < 2 || p.length < 2) return;
+        fetch("/badges/api/lookup-agent?nom=" + encodeURIComponent(n) + "&prenom=" + encodeURIComponent(p))
+            .then(function (r) { return r.json(); })
+            .then(fillFromAgent)
+            .catch(function (err) { console.error(err); });
+    }
+
+    if (fieldNom) fieldNom.addEventListener("blur", lookupByName);
+    if (fieldPrenom) fieldPrenom.addEventListener("blur", lookupByName);
+});
+</script>
 {% endblock %}

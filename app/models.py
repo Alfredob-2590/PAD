@@ -13,7 +13,12 @@ class Attendance(db.Model):
     latitude = db.Column(db.Float)
     longitude = db.Column(db.Float)
     address = db.Column(db.String(255))
-
+    comment = db.Column(db.Text)                    # Commentaire / révision
+    is_revised = db.Column(db.Boolean, default=False)
+    revised_by = db.Column(db.String(100))          # Nom de l'admin qui a révisé
+    revised_at = db.Column(db.DateTime)
+    is_deleted = db.Column(db.Boolean, default=False)  # Soft delete
+     
     employee = db.relationship('Employee', backref=db.backref('attendances', lazy='dynamic'))
 
     def __repr__(self):
@@ -48,6 +53,7 @@ class Employee(db.Model):
     photo_path = db.Column(db.String(255))
     qr_payload = db.Column(db.String(60), unique=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    email = db.Column(db.String(120))
     is_active = db.Column(db.Boolean, default=True)
 
     __table_args__ = (
@@ -56,4 +62,18 @@ class Employee(db.Model):
 
     def __repr__(self):
         return f"<Employee {self.prenom} {self.nom}>"
+
+
+class Leave(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    employee_id = db.Column(db.Integer, db.ForeignKey('employee.id'), nullable=False)
+    type = db.Column(db.String(30), nullable=False)  # permission, conge, mission, maladie
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=False)
+    reason = db.Column(db.Text)
+    approved = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    employee = db.relationship('Employee', backref=db.backref('leaves', lazy='dynamic'))
+
 

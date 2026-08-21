@@ -1,0 +1,126 @@
+{% extends "base_admin.html" %}
+{% block title %}Agents en poste — PAD{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h2 class="mb-1 fw-bold text-pad-blue">Agents en poste</h2>
+        <p class="text-muted mb-0">{{ agents|length }} agent(s) actif(s)</p>
+    </div>
+    <button class="btn btn-pad-primary" data-bs-toggle="modal" data-bs-target="#modalAddAgent">
+        <i class="bi bi-person-plus me-2"></i>Ajouter un agent
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-pad">
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Matricule</th>
+                    <th>Service</th>
+                    <th>Téléphone</th>
+                    <th>Email</th>
+                    <th>Badge</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in agents %}
+                <tr>
+                    <td class="fw-semibold">{{ emp.nom }}</td>
+                    <td>{{ emp.prenom }}</td>
+                    <td>{{ emp.matricule }}</td>
+                    <td><span class="badge bg-light text-dark">{{ emp.service }}</span></td>
+                    <td>{{ emp.telephone or '—' }}</td>
+                    <td class="small">{{ emp.email or '—' }}</td>
+                    <td>
+                        {% if emp.qr_payload %}
+                            <span class="badge bg-success">Créé</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Non créé</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            {% if not emp.qr_payload %}
+                            <a href="{{ url_for('badges.create') }}?prefill={{ emp.id }}"
+                               class="btn btn-outline-primary" title="Créer le badge">
+                                <i class="bi bi-person-badge"></i>
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('badges.download_pdf', id=emp.id) }}"
+                               class="btn btn-outline-primary" title="Télécharger badge">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                            </a>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('admin.agents_delete', id=emp.id) }}"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Retirer cet agent des agents en poste ?');">
+                                <button type="submit" class="btn btn-outline-danger" title="Retirer">
+                                    <i class="bi bi-person-x"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        Aucun agent en poste pour le moment
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Ajouter un agent -->
+<div class="modal fade" id="modalAddAgent" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.agents_create') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un agent en poste</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nom <span class="text-danger">*</span></label>
+                            <input type="text" name="nom" class="form-control" required maxlength="80">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Prénom <span class="text-danger">*</span></label>
+                            <input type="text" name="prenom" class="form-control" required maxlength="80">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Matricule <span class="text-danger">*</span></label>
+                            <input type="text" name="matricule" class="form-control" required maxlength="30">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Service <span class="text-danger">*</span></label>
+                            <input type="text" name="service" class="form-control" required maxlength="80">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Téléphone</label>
+                            <input type="tel" name="telephone" class="form-control" maxlength="20">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" maxlength="120">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-pad-primary">Ajouter l’agent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
